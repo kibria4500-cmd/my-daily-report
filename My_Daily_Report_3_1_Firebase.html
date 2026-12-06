@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#173b65">
+<title>My Daily Report 3.1</title>
+<style>
+:root{--navy:#173b65;--blue:#2463a6;--green:#159568;--bg:#f3f6fa;--ink:#182536;--muted:#64748b;--line:#e3eaf2}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:system-ui,-apple-system,"Noto Sans Bengali","Hind Siliguri",sans-serif;color:var(--ink)}
+header{background:linear-gradient(120deg,#173b65,#245b91);color:white;padding:22px max(18px,calc((100% - 1080px)/2))}
+header h1{margin:0;font-size:24px}header p{margin:5px 0 0;color:#d9e7f6;font-size:13px}
+main{max-width:1080px;margin:22px auto;padding:0 16px}.nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+button,.tab{border:0;border-radius:10px;padding:10px 14px;font:inherit;cursor:pointer;background:#e8eef6;color:#23415f}
+button.primary,.tab.active{background:var(--navy);color:white}button.green{background:var(--green);color:white}button.danger{background:#fff0f0;color:#b42318}
+.panel{background:white;border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:16px;box-shadow:0 3px 14px #1b365008}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.stat{background:#f6f8fb;border-radius:12px;padding:14px}.stat small{color:var(--muted)}.stat strong{display:block;font-size:25px;margin-top:5px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.muted{color:var(--muted);font-size:13px}
+input,select{width:100%;padding:11px 12px;border:1px solid #ccd7e4;border-radius:9px;font:inherit;background:white;color:var(--ink)}
+label{display:block;font-size:13px;color:#526174;margin:0 0 6px}.formgrid{display:grid;grid-template-columns:2fr 1fr 1fr auto;gap:10px;align-items:end}
+.task{border:1px solid var(--line);border-radius:12px;padding:14px;margin-top:10px}.tasktop{display:flex;justify-content:space-between;gap:12px;align-items:center}.taskname{font-weight:650}.bar{height:9px;border-radius:20px;background:#e8edf3;overflow:hidden;margin:11px 0}.bar span{display:block;height:100%;background:var(--green);border-radius:20px}
+.taskbottom{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.taskbottom input{max-width:110px}.pill{font-size:12px;padding:4px 8px;border-radius:20px;background:#eaf5ef;color:#13764f}
+.hidden{display:none!important}.chart{height:190px;display:flex;align-items:end;gap:8px;padding:12px 4px 25px;border-bottom:1px solid var(--line);overflow-x:auto}
+.barcol{min-width:24px;flex:1;display:flex;flex-direction:column;justify-content:end;align-items:center;height:100%;gap:5px}.barcol i{display:block;width:min(26px,80%);background:#3978b8;border-radius:5px 5px 0 0;min-height:2px}.barcol small{font-size:10px;color:var(--muted)}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line)}th{color:#526174;font-weight:600}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:15px}
+@media(max-width:700px){.grid{grid-template-columns:repeat(2,1fr)}.formgrid{grid-template-columns:1fr 1fr}.formgrid .wide{grid-column:1/-1}header h1{font-size:21px}main{margin-top:14px}.panel{padding:14px}}
+@media print{header,.nav,.no-print,button{display:none!important}body{background:white}.panel{box-shadow:none;border:0;padding:0}main{max-width:none;margin:0;padding:0}.task{break-inside:avoid}}
+</style>
+</head>
+<body>
+<header><h1>My Daily Report 3.1</h1><p>প্রতিদিনের লক্ষ্য, কাজের অগ্রগতি ও ব্যক্তিগত রিপোর্ট</p></header>
+<main>
+<section class="panel no-print" id="accountPanel" style="margin-top:18px">
+<h3 style="margin:0 0 8px">অ্যাকাউন্ট ও ক্লাউড সিঙ্ক</h3>
+<p class="muted">এই অ্যাপটি আপনার Firebase Project-এর সঙ্গে সংযুক্ত। Google বা Email দিয়ে লগইন করলে তথ্য Cloud-এ সেভ হবে এবং অন্য ডিভাইসে সিঙ্ক হবে।</p>
+<div id="firebaseSetup">
+<div class="formgrid" style="grid-template-columns:repeat(2,1fr)">
+<div><label>Firebase API Key</label><input id="fbApiKey" placeholder="AIza..." autocomplete="off"></div>
+<div><label>Auth Domain</label><input id="fbAuthDomain" placeholder="your-project.firebaseapp.com"></div>
+<div><label>Project ID</label><input id="fbProjectId" placeholder="your-project-id"></div>
+<div><label>App ID</label><input id="fbAppId" placeholder="1:...:web:..."></div>
+</div><button class="primary" id="saveFirebaseConfig" style="margin-top:10px">কনফিগারেশন সংরক্ষণ ও চালু করুন</button>
+<p class="muted">Firebase Configuration অ্যাপের সঙ্গে যুক্ত করা আছে। এটি পাসওয়ার্ড নয়; আপনার Firebase Security Rules-এ শুধু নিজের UID-এর ডেটা পড়া/লেখার অনুমতি থাকতে হবে।</p>
+</div>
+<div id="authArea" class="hidden">
+<div class="muted" id="accountStatus">লগইন করা নেই</div>
+<div id="signedOutArea" style="margin-top:12px">
+<div class="formgrid" style="grid-template-columns:repeat(2,1fr)">
+<div><label>Email</label><input id="authEmail" type="email" placeholder="name@example.com" autocomplete="email"></div>
+<div><label>Password</label><input id="authPassword" type="password" placeholder="কমপক্ষে ৬ অক্ষর" autocomplete="current-password"></div>
+</div>
+<div class="row" style="justify-content:flex-start;margin-top:10px"><button class="primary" id="emailRegister">Email দিয়ে অ্যাকাউন্ট খুলুন</button><button id="emailLogin">Email Login</button><button id="googleLogin">Google Login</button></div>
+</div>
+<div id="signedInArea" class="hidden" style="margin-top:10px"><button class="danger" id="logoutBtn">লগআউট</button></div>
+</div>
+<p class="muted" id="cloudStatus" aria-live="polite">ক্লাউড সিঙ্ক এখনো সেটআপ করা হয়নি।</p>
+</section>
+<div class="nav no-print">
+<button class="tab active" data-view="today">আজকের কাজ</button>
+<button class="tab" data-view="history">পুরোনো হিসাব</button>
+<button class="tab" data-view="monthly">মাসিক রিপোর্ট</button>
+<button class="tab" data-view="backup">ব্যাকআপ</button>
+</div>
+<section id="today">
+<div class="panel">
+<div class="row"><div><h2 style="margin:0 0 5px">দৈনিক ড্যাশবোর্ড</h2><div class="muted">নির্বাচিত তারিখের কাজের তালিকা</div></div><div style="min-width:170px"><label>তারিখ</label><input id="workDate" type="date"></div></div>
+<div class="grid" style="margin-top:16px">
+<div class="stat"><small>মোট কাজ</small><strong id="totalTasks">0</strong></div>
+<div class="stat"><small>লক্ষ্য পূরণ</small><strong id="doneTasks">0</strong></div>
+<div class="stat"><small>অসম্পন্ন</small><strong id="pendingTasks">0</strong></div>
+<div class="stat"><small>গড় অগ্রগতি</small><strong id="avgProgress">0%</strong></div>
+</div>
+</div>
+<div class="panel" id="prayerPanel">
+<div class="row"><div><h3 style="margin:0 0 4px">পাঁচ ওয়াক্ত নামায ট্র্যাকার</h3><div class="muted">প্রতিটি ওয়াক্তের অবস্থা নির্বাচন করুন</div></div><span class="pill" id="prayerDailyScore">০ / ৫ আদায়</span></div>
+<div id="prayerList" style="margin-top:12px"></div>
+</div>
+<div class="panel no-print">
+<h3 style="margin-top:0">নতুন কাজ যোগ করুন</h3>
+<div class="formgrid">
+<div class="wide"><label>কাজের নাম</label><input id="taskName" placeholder="যেমন: নামায আদায়"></div>
+<div><label>টার্গেট</label><input id="taskTarget" type="number" min="0.01" step="any" placeholder="1"></div>
+<div><label>একক</label><select id="taskUnit"><option>বার</option><option>টি</option><option>ঘণ্টা</option><option>পৃষ্ঠা</option><option>টাকা</option><option>কিমি</option><option>দিন</option><option>অন্যান্য</option></select></div>
+<div><label>অপশন (কমা দিয়ে লিখুন)</label><input id="taskOptions" placeholder="জামাতে, একাকী, কাজা"></div>
+<button class="primary" id="addTask">যোগ করুন</button>
+</div>
+<p class="muted">একবার যোগ করলে কাজটি প্রতিদিনের তালিকায় থাকবে। প্রতিদিন শুধু অগ্রগতি আপডেট করুন। মুছুন বাটনে চাপলে ভবিষ্যতের তালিকা থেকেও বন্ধ হবে; আগের দিনের হিসাব থাকবে।</p>
+</div>
+<div class="panel"><div class="row"><h3 style="margin:0">কাজের তালিকা</h3><span class="muted" id="dateLabel"></span></div><div id="taskList"></div></div>
+<div class="panel no-print"><div class="row"><div><b>রিপোর্ট তৈরি</b><div class="muted">নির্বাচিত দিনের PDF রিপোর্ট প্রিন্ট বা সেভ করুন</div></div><button class="green" id="pdfToday">PDF রিপোর্ট</button></div></div>
+</section>
+<section id="history" class="hidden">
+<div class="panel"><h2 style="margin-top:0">পুরোনো দিনের হিসাব</h2><label>যে তারিখের হিসাব দেখতে চান</label><input id="historyDate" type="date"><div id="historyResult" style="margin-top:14px"></div><div class="no-print" style="margin-top:12px"><button class="green" id="pdfHistory">এই দিনের PDF</button></div></div>
+</section>
+<section id="monthly" class="hidden">
+<div class="panel"><div class="row"><div><h2 style="margin:0 0 5px">মাসিক রিপোর্ট</h2><div class="muted">দিনভিত্তিক গড় কাজের অগ্রগতি</div></div><div style="min-width:170px"><label>মাস নির্বাচন</label><input type="month" id="monthPick"></div></div>
+<div class="grid" style="margin-top:16px"><div class="stat"><small>মোট কাজ</small><strong id="mTasks">0</strong></div><div class="stat"><small>সম্পন্ন</small><strong id="mDone">0</strong></div><div class="stat"><small>কাজের দিন</small><strong id="mDays">0</strong></div><div class="stat"><small>গড় অগ্রগতি</small><strong id="mAvg">0%</strong></div></div>
+<h3>দৈনিক অগ্রগতি গ্রাফ</h3><div class="chart" id="monthChart"></div><div id="monthTable"></div>
+<div class="panel" style="background:#f8fafc;margin-top:16px"><h3 style="margin-top:0">মাসিক নামাযের পরিসংখ্যান</h3><div class="grid"><div class="stat"><small>জামাতে</small><strong id="pJamaat">০</strong></div><div class="stat"><small>একাকী</small><strong id="pAlone">০</strong></div><div class="stat"><small>কাজা</small><strong id="pQaza">০</strong></div><div class="stat"><small>আদায় হয়নি</small><strong id="pMissed">০</strong></div></div><p class="muted" id="prayerMonthSummary" style="margin-bottom:0"></p></div>
+<div class="no-print" style="margin-top:14px"><button class="green" id="pdfMonth">মাসিক PDF রিপোর্ট</button></div></div>
+</section>
+<section id="backup" class="hidden">
+<div class="panel"><h2 style="margin-top:0">ডেটা ব্যাকআপ</h2><p class="muted">লগইন ও Firebase Cloud Sync চালু থাকলে তথ্য অনলাইনে সংরক্ষিত হবে। অতিরিক্ত নিরাপত্তার জন্য JSON ব্যাকআপও ডাউনলোড করে রাখুন।</p><div class="row"><button class="primary" id="exportData">ব্যাকআপ ডাউনলোড (JSON)</button><label class="no-print" style="margin:0">ব্যাকআপ ফিরিয়ে আনুন <input type="file" id="importData" accept=".json,application/json"></label></div><p class="muted" id="backupMsg"></p></div>
+<div class="panel"><h3 style="margin-top:0">সংরক্ষণ সম্পর্কে</h3><p>লগইন ছাড়া তথ্য শুধু এই ব্রাউজারে থাকবে। Firebase কনফিগারেশন ও লগইন সম্পন্ন হলে তথ্য আপনার ব্যক্তিগত অ্যাকাউন্টের Cloud Firestore-এ সিঙ্ক হবে।</p></div>
+</section>
+<footer>My Daily Report 3.1 · ব্যক্তিগত কাজের হিসাব · নামায ট্র্যাকার</footer>
+</main>
+<script>
+const KEY='myDailyReport_v2_bn';
+const PRAYER_KEY='myDailyReport_prayers_v1';
+const TEMPLATE_KEY='myDailyReport_recurring_tasks_v1';
+const PRAYERS=['ফজর','যোহর','আসর','মাগরিব','এশা'];
+const PRAYER_OPTIONS=['জামাতে','একাকী','কাজা','আদায় হয়নি'];
+let prayerDb={};
+try{prayerDb=JSON.parse(localStorage.getItem(PRAYER_KEY)||'{}');if(!prayerDb||typeof prayerDb!=='object')prayerDb={}}catch(e){prayerDb={}}
+function savePrayers(){localStorage.setItem(PRAYER_KEY,JSON.stringify(prayerDb));if(window.mdrQueueCloudSave)window.mdrQueueCloudSave()}
+function prayersFor(d){if(!prayerDb[d])prayerDb[d]={};return prayerDb[d]}
+function prayerCounts(days){let c={'জামাতে':0,'একাকী':0,'কাজা':0,'আদায় হয়নি':0,'অনির্বাচিত':0};days.forEach(d=>PRAYERS.forEach(p=>{let v=(prayerDb[d]||{})[p];if(c[v]!==undefined)c[v]++;else c['অনির্বাচিত']++}));return c}
+function renderPrayers(d){let rec=prayersFor(d),chosen=PRAYERS.filter(p=>rec[p]==='জামাতে'||rec[p]==='একাকী').length;$('prayerDailyScore').textContent=chosen+' / ৫ আদায়';$('prayerList').innerHTML=PRAYERS.map(p=>`<div class="row" style="padding:9px 0;border-bottom:1px solid var(--line)"><b>${p}</b><select class="no-print" data-prayer="${p}" style="max-width:190px"><option value="">অবস্থা নির্বাচন</option>${PRAYER_OPTIONS.map(o=>`<option value="${o}" ${rec[p]===o?'selected':''}>${o}</option>`).join('')}</select><span class="muted">${rec[p]||'নির্বাচন হয়নি'}</span></div>`).join('')}
+
+const $=id=>document.getElementById(id);
+const today=()=>new Date().toLocaleDateString('en-CA');
+let db={};
+try{db=JSON.parse(localStorage.getItem(KEY)||'{}');if(!db||typeof db!=='object')db={}}catch(e){db={}}
+let taskTemplates=[];
+try{taskTemplates=JSON.parse(localStorage.getItem(TEMPLATE_KEY)||'[]');if(!Array.isArray(taskTemplates))taskTemplates=[]}catch(e){taskTemplates=[]}
+// পুরোনো সংস্করণের দৈনিক কাজগুলোকে একবারের জন্য নিয়মিত কাজের তালিকায় রূপান্তর
+if(!taskTemplates.length){const seen=new Set();for(const [date,list] of Object.entries(db)){if(Array.isArray(list))for(const t of list){if(!seen.has(t.id)){seen.add(t.id);taskTemplates.push({...t,createdDate:date,active:true,done:0,selectedOption:''})}}}localStorage.setItem(TEMPLATE_KEY,JSON.stringify(taskTemplates))}
+function save(){localStorage.setItem(KEY,JSON.stringify(db));if(window.mdrQueueCloudSave)window.mdrQueueCloudSave()}
+function saveTemplates(){localStorage.setItem(TEMPLATE_KEY,JSON.stringify(taskTemplates));if(window.mdrQueueCloudSave)window.mdrQueueCloudSave()}
+function tasksFor(d){
+ if(!Array.isArray(db[d]))db[d]=[];
+ taskTemplates.filter(t=>t.active!==false&&(!t.createdDate||t.createdDate<=d)).forEach(t=>{
+   if(!db[d].some(x=>x.id===t.id))db[d].push({id:t.id,name:t.name,target:t.target,unit:t.unit,options:[...(t.options||[])],done:0,selectedOption:''});
+ });
+ return db[d];
+}
+function pct(t){return t.target>0?Math.min(100,Math.round(t.done/t.target*100)):0}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function stats(arr){return {total:arr.length,done:arr.filter(t=>t.done>=t.target).length,avg:arr.length?Math.round(arr.reduce((a,t)=>a+pct(t),0)/arr.length):0}}
+function renderToday(){
+ const d=$('workDate').value,arr=tasksFor(d),s=stats(arr);
+ $('dateLabel').textContent=d;renderPrayers(d);$('totalTasks').textContent=s.total;$('doneTasks').textContent=s.done;$('pendingTasks').textContent=s.total-s.done;$('avgProgress').textContent=s.avg+'%';
+ $('taskList').innerHTML=arr.length?arr.map(t=>`<div class="task"><div class="tasktop"><div class="taskname">${esc(t.name)} <span class="pill">${pct(t)}%</span><div class="muted">টার্গেট: ${t.target} ${esc(t.unit)}</div></div><button class="danger no-print" data-del="${esc(t.id)}">মুছুন</button></div><div class="bar"><span style="width:${pct(t)}%"></span></div><div class="taskbottom"><label style="margin:0">সম্পন্ন</label><input class="no-print" type="number" min="0" step="any" value="${t.done}" data-done="${esc(t.id)}"><span class="muted">${t.done} / ${t.target} ${esc(t.unit)}</span>${t.done>=t.target?'<span class="pill">লক্ষ্য পূরণ</span>':''}</div>${(t.options||[]).length?`<div style="margin-top:12px"><label>আজকের ফলাফল / অপশন নির্বাচন</label><div class="row"><select class="no-print" data-option="${esc(t.id)}" style="max-width:320px"><option value="">-- অপশন নির্বাচন করুন --</option>${t.options.map(o=>`<option value="${esc(o)}" ${t.selectedOption===o?'selected':''}>${esc(o)}</option>`).join('')}</select><span class="pill">${t.selectedOption?'নির্বাচিত: '+esc(t.selectedOption):'এখনো নির্বাচন হয়নি'}</span></div><button class="no-print" style="margin-top:8px" data-edit-options="${esc(t.id)}">অপশন সম্পাদনা</button></div>`:`<button class="no-print" style="margin-top:8px" data-edit-options="${esc(t.id)}">এই কাজের অপশন যোগ করুন / সম্পাদনা</button>`}</div>`).join(''):'<p class="muted" style="text-align:center;padding:24px">এই তারিখে কোনো কাজ যোগ করা হয়নি।</p>';
+}
+function addTask(){let name=$('taskName').value.trim(),target=Number($('taskTarget').value),unit=$('taskUnit').value,d=$('workDate').value,options=$('taskOptions').value.split(',').map(x=>x.trim()).filter(Boolean);if(!name||!Number.isFinite(target)||target<=0){alert('কাজের নাম ও সঠিক টার্গেট লিখুন।');return}let task={id:Date.now().toString(),name,target,done:0,unit,options:[...new Set(options)],selectedOption:'',createdDate:d,active:true};taskTemplates.push(task);saveTemplates();let arr=tasksFor(d);arr.push({id:task.id,name,target,done:0,unit,options:task.options,selectedOption:''});save();$('taskName').value='';$('taskTarget').value='';$('taskOptions').value='';renderToday()}
+$('addTask').onclick=addTask;
+$('prayerList').addEventListener('change',e=>{if(e.target.dataset.prayer){let d=$('workDate').value;prayersFor(d)[e.target.dataset.prayer]=e.target.value;savePrayers();renderPrayers(d);}});
+$('taskList').addEventListener('change',e=>{let d=$('workDate').value;if(e.target.dataset.done){let t=tasksFor(d).find(x=>x.id===e.target.dataset.done);if(t){t.done=Math.max(0,Math.min(t.target,Number(e.target.value)||0));save();renderToday()}}if(e.target.dataset.option){let t=tasksFor(d).find(x=>x.id===e.target.dataset.option);if(t){t.selectedOption=e.target.value;save();renderToday()}}});
+$('taskList').addEventListener('click',e=>{let d=$('workDate').value,id=e.target.dataset.del,edit=e.target.dataset.editOptions;if(id&&confirm('এই কাজটি কি ভবিষ্যতের দৈনিক তালিকা থেকেও স্থায়ীভাবে বন্ধ করবেন? আগের দিনের হিসাব থাকবে।')){const template=taskTemplates.find(t=>t.id===id);if(template)template.active=false;saveTemplates();db[d]=tasksFor(d).filter(t=>t.id!==id);save();renderToday()}if(edit){let t=tasksFor(d).find(x=>x.id===edit);if(t){let current=(t.options||[]).join(', '),answer=prompt('এই কাজের অপশনগুলো কমা দিয়ে লিখুন। যেমন: জামাতে, একাকী, কাজা',current);if(answer!==null){t.options=[...new Set(answer.split(',').map(x=>x.trim()).filter(Boolean))];if(t.selectedOption&&!t.options.includes(t.selectedOption))t.selectedOption='';const template=taskTemplates.find(x=>x.id===t.id);if(template)template.options=[...t.options];saveTemplates();save();renderToday()}}}});
+$('workDate').value=today();$('historyDate').value=today();$('monthPick').value=today().slice(0,7);$('workDate').onchange=renderToday;renderToday();
+function show(view){document.querySelectorAll('main>section').forEach(s=>s.classList.toggle('hidden',s.id!==view));document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.view===view));if(view==='history')renderHistory();if(view==='monthly')renderMonth()}
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>show(b.dataset.view));
+function renderHistory(){let d=$('historyDate').value,a=tasksFor(d),s=stats(a),pr=prayersFor(d);$('historyResult').innerHTML=`<h3>${esc(d)}</h3><h4>পাঁচ ওয়াক্ত নামায</h4><p>${PRAYERS.map(p=>p+': '+(pr[p]||'নির্বাচন হয়নি')).join(' · ')}</p><p>মোট কাজ: <b>${s.total}</b> · সম্পন্ন: <b>${s.done}</b> · গড় অগ্রগতি: <b>${s.avg}%</b></p>`+(a.length?'<table><tr><th>কাজ</th><th>টার্গেট</th><th>সম্পন্ন</th><th>অগ্রগতি</th></tr>'+a.map(t=>`<tr><td>${esc(t.name)}</td><td>${t.target} ${esc(t.unit)}</td><td>${t.done} ${esc(t.unit)}</td><td>${pct(t)}%</td></tr>`).join('')+'</table>':'<p class="muted">এই দিনে কোনো রেকর্ড নেই।</p>')}
+$('historyDate').onchange=renderHistory;
+function monthData(m){let days=Object.keys(db).filter(d=>d.startsWith(m)&&tasksFor(d).length).sort();return days.map(d=>({date:d,arr:tasksFor(d),...stats(tasksFor(d))}))}
+function renderMonth(){let m=$('monthPick').value,rows=monthData(m),all=rows.flatMap(x=>x.arr),s=stats(all);let prayerDays=Object.keys(prayerDb).filter(d=>d.startsWith(m));let pc=prayerCounts(prayerDays);$('pJamaat').textContent=pc['জামাতে'];$('pAlone').textContent=pc['একাকী'];$('pQaza').textContent=pc['কাজা'];$('pMissed').textContent=pc['আদায় হয়নি'];let logged=prayerDays.reduce((n,d)=>n+PRAYERS.filter(p=>prayerDb[d][p]).length,0);let prayed=pc['জামাতে']+pc['একাকী']+pc['কাজা'];$('prayerMonthSummary').textContent=`নথিভুক্ত নামায: ${logged} / ${prayerDays.length*5} · মোট আদায় (জামাতে + একাকী): ${pc['জামাতে']+pc['একাকী']} · কাজা: ${pc['কাজা']} · আদায় হয়নি: ${pc['আদায় হয়নি']}`;$('mTasks').textContent=s.total;$('mDone').textContent=s.done;$('mDays').textContent=rows.length;$('mAvg').textContent=s.avg+'%';$('monthChart').innerHTML=rows.length?rows.map(x=>`<div class="barcol" title="${x.date}: ${x.avg}%"><i style="height:${Math.max(2,x.avg)}%"></i><small>${Number(x.date.slice(-2))}</small></div>`).join(''):'<p class="muted">এই মাসে কোনো তথ্য নেই।</p>';let optionCounts={};all.forEach(t=>{if(t.selectedOption)optionCounts[t.selectedOption]=(optionCounts[t.selectedOption]||0)+1});$('monthTable').innerHTML=(rows.length?'<h3>দিনভিত্তিক সারাংশ</h3><table><tr><th>তারিখ</th><th>কাজ</th><th>সম্পন্ন</th><th>অগ্রগতি</th></tr>'+rows.map(x=>`<tr><td>${x.date}</td><td>${x.total}</td><td>${x.done}</td><td>${x.avg}%</td></tr>`).join('')+'</table>':'')+(Object.keys(optionCounts).length?'<h3>অপশন নির্বাচনের হিসাব</h3><table><tr><th>নির্বাচিত অপশন</th><th>বার</th></tr>'+Object.entries(optionCounts).map(([o,n])=>`<tr><td>${esc(o)}</td><td>${n}</td></tr>`).join('')+'</table>':'')}
+$('monthPick').onchange=renderMonth;
+function printReport(title,body){let w=window.open('','_blank');if(!w){alert('পপ-আপ অনুমতি দিন, তারপর আবার চেষ্টা করুন।');return}w.document.write(`<!doctype html><html lang="bn"><meta charset="utf-8"><title>${title}</title><style>body{font-family:system-ui,"Noto Sans Bengali",sans-serif;padding:30px;color:#182536}h1{color:#173b65}table{width:100%;border-collapse:collapse;margin-top:18px}td,th{border:1px solid #ddd;padding:9px;text-align:left}.meta{color:#526174} @media print{button{display:none}}</style><h1>My Daily Report 3.1</h1><h2>${title}</h2>${body}<p class="meta">তৈরির তারিখ: ${today()}</p><button onclick="window.print()">PDF হিসেবে সংরক্ষণ / Print</button></html>`);w.document.close();setTimeout(()=>w.print(),350)}
+function dayReport(d){let a=tasksFor(d),s=stats(a),pr=prayersFor(d);return `<h3>পাঁচ ওয়াক্ত নামায</h3><table><tr><th>ওয়াক্ত</th><th>অবস্থা</th></tr>${PRAYERS.map(p=>`<tr><td>${p}</td><td>${esc(pr[p]||'নির্বাচন হয়নি')}</td></tr>`).join('')}</table><p>তারিখ: ${d} | মোট কাজ: ${s.total} | সম্পন্ন: ${s.done} | গড় অগ্রগতি: ${s.avg}%</p><table><tr><th>কাজ</th><th>টার্গেট</th><th>সম্পন্ন</th><th>নির্বাচিত অপশন</th><th>অগ্রগতি</th></tr>${a.map(t=>`<tr><td>${esc(t.name)}</td><td>${t.target} ${esc(t.unit)}</td><td>${t.done} ${esc(t.unit)}</td><td>${esc(t.selectedOption||'—')}</td><td>${pct(t)}%</td></tr>`).join('')}</table>`}
+$('pdfToday').onclick=()=>printReport('দৈনিক রিপোর্ট',dayReport($('workDate').value));
+$('pdfHistory').onclick=()=>printReport('দৈনিক রিপোর্ট',dayReport($('historyDate').value));
+$('pdfMonth').onclick=()=>{let m=$('monthPick').value,r=monthData(m),all=r.flatMap(x=>x.arr),s=stats(all);printReport('মাসিক রিপোর্ট - '+m,`<p>মোট কাজ: ${s.total} | সম্পন্ন: ${s.done} | কাজের দিন: ${r.length} | গড় অগ্রগতি: ${s.avg}%</p><table><tr><th>তারিখ</th><th>কাজ</th><th>সম্পন্ন</th><th>অগ্রগতি</th></tr>${r.map(x=>`<tr><td>${x.date}</td><td>${x.total}</td><td>${x.done}</td><td>${x.avg}%</td></tr>`).join('')}</table>`)};
+$('exportData').onclick=()=>{let blob=new Blob([JSON.stringify({tasks:db,prayers:prayerDb,taskTemplates,backupVersion:3},null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='my-daily-report-backup.json';a.click();URL.revokeObjectURL(a.href);$('backupMsg').textContent='ব্যাকআপ ফাইল তৈরি হয়েছে।'};
+$('importData').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let x=JSON.parse(await f.text());if(!x||typeof x!=='object'||Array.isArray(x))throw Error();if(!confirm('বর্তমান ডেটার সঙ্গে ব্যাকআপের ডেটা মিশিয়ে আনবেন? একই তারিখের রেকর্ড প্রতিস্থাপিত হবে।'))return;if(x.tasks&&typeof x.tasks==='object'){Object.assign(db,x.tasks);if(x.prayers&&typeof x.prayers==='object')Object.assign(prayerDb,x.prayers);if(Array.isArray(x.taskTemplates)){taskTemplates=x.taskTemplates;saveTemplates()}save();savePrayers()}else{Object.assign(db,x);save()}renderToday();renderHistory();renderMonth();$('backupMsg').textContent='ব্যাকআপ সফলভাবে ফিরিয়ে আনা হয়েছে।'}catch(err){alert('সঠিক ব্যাকআপ JSON ফাইল নির্বাচন করুন।')}e.target.value=''};
+
+// Firebase module-এর সঙ্গে নিরাপদ ডেটা ব্রিজ
+window.mdrReadLocalData=()=>({tasks:db,prayers:prayerDb,taskTemplates});
+window.mdrApplyCloudData=(x)=>{if(!x||typeof x!=='object')return;db=x.tasks&&typeof x.tasks==='object'?x.tasks:{};prayerDb=x.prayers&&typeof x.prayers==='object'?x.prayers:{};taskTemplates=Array.isArray(x.taskTemplates)?x.taskTemplates:[];localStorage.setItem(KEY,JSON.stringify(db));localStorage.setItem(PRAYER_KEY,JSON.stringify(prayerDb));localStorage.setItem(TEMPLATE_KEY,JSON.stringify(taskTemplates));renderToday();renderHistory();renderMonth();};
+</script>
+<script type="module">
+import { initializeApp, getApps } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js';
+import {
+  getAuth, GoogleAuthProvider, signInWithPopup, createUserWithEmailAndPassword,
+  signInWithEmailAndPassword, onAuthStateChanged, signOut
+} from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js';
+import {
+  getFirestore, doc, getDoc, setDoc, onSnapshot, serverTimestamp
+} from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
+
+const $ = id => document.getElementById(id);
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyBV_aSzvXTMcaN73SD1db7cohqBMVDpSCU",
+  authDomain: "my-daily-report-933b8.firebaseapp.com",
+  projectId: "my-daily-report-933b8",
+  storageBucket: "my-daily-report-933b8.firebasestorage.app",
+  messagingSenderId: "594455879519",
+  appId: "1:594455879519:web:202babbc789dd8a571e0ea",
+  measurementId: "G-8MDJ926RYH"
+};
+
+let auth = null, cloudDb = null, stopListen = null, saveTimer = null;
+let currentUser = null, writing = false, authObserverStarted = false;
+const status = message => { $('cloudStatus').textContent = message; };
+const cfgKey = 'mdr_firebase_config_v1';
+
+function validConfig(c) {
+  return !!(c && c.apiKey && c.authDomain && c.projectId && c.appId);
+}
+function hasLocalData(data) {
+  return Object.keys(data.tasks || {}).length > 0 ||
+    Object.keys(data.prayers || {}).length > 0 ||
+    (data.taskTemplates || []).length > 0;
+}
+function mergeById(localList, cloudList) {
+  const merged = new Map();
+  (Array.isArray(localList) ? localList : []).forEach(item => {
+    if (item && item.id != null) merged.set(String(item.id), item);
+  });
+  (Array.isArray(cloudList) ? cloudList : []).forEach(item => {
+    if (item && item.id != null) {
+      const id = String(item.id);
+      merged.set(id, { ...(merged.get(id) || {}), ...item });
+    }
+  });
+  return [...merged.values()];
+}
+function mergeData(local, cloud) {
+  const tasks = { ...(local.tasks || {}) };
+  for (const [date, cloudRows] of Object.entries(cloud.tasks || {})) {
+    tasks[date] = mergeById(tasks[date], cloudRows);
+  }
+  const prayers = { ...(local.prayers || {}) };
+  for (const [date, cloudPrayer] of Object.entries(cloud.prayers || {})) {
+    prayers[date] = { ...(prayers[date] || {}), ...(cloudPrayer || {}) };
+  }
+  const taskTemplates = mergeById(local.taskTemplates, cloud.taskTemplates);
+  return { tasks, prayers, taskTemplates };
+}
+function cloudRef() {
+  return doc(cloudDb, 'users', currentUser.uid, 'private', 'dailyReport');
+}
+async function saveMergedToCloud(data) {
+  writing = true;
+  try {
+    await setDoc(cloudRef(), { ...data, updatedAt: serverTimestamp() });
+    status('ক্লাউডে তথ্য নিরাপদে সংরক্ষিত হয়েছে।');
+  } finally {
+    writing = false;
+  }
+}
+async function handleUser(user) {
+  currentUser = user;
+  if (stopListen) { stopListen(); stopListen = null; }
+
+  if (!user) {
+    $('signedOutArea').classList.remove('hidden');
+    $('signedInArea').classList.add('hidden');
+    $('accountStatus').textContent = 'লগইন করা নেই';
+    status('Google অথবা Email দিয়ে লগইন করুন।');
+    return;
+  }
+
+  $('signedOutArea').classList.add('hidden');
+  $('signedInArea').classList.remove('hidden');
+  $('accountStatus').textContent = 'লগইন: ' + (user.email || user.displayName || user.uid);
+  status('আপনার Cloud ডেটা যাচাই করা হচ্ছে…');
+
+  const ref = cloudRef();
+  const snap = await getDoc(ref);
+  const local = window.mdrReadLocalData();
+
+  if (!snap.exists()) {
+    if (hasLocalData(local)) {
+      const confirmed = confirm(
+        'এই Firebase অ্যাকাউন্টে এখনো কোনো Cloud রিপোর্ট নেই। এই ডিভাইসের বর্তমান কাজ, নামাযের হিসাব ও নিয়মিত কাজগুলো প্রথম Cloud Backup হিসেবে আপলোড করবেন? আগে JSON Backup রাখাও ভালো।'
+      );
+      if (!confirmed) {
+        status('Cloud Backup করা হয়নি। আপনার এই ডিভাইসের Local Data অপরিবর্তিত আছে।');
+        return;
+      }
+    }
+    await saveMergedToCloud(local);
+    status('প্রথম Cloud Backup তৈরি হয়েছে।');
+  } else {
+    const merged = mergeData(local, snap.data());
+    window.mdrApplyCloudData(merged);
+    await saveMergedToCloud(merged);
+    status('Cloud ও এই ডিভাইসের তথ্য একত্র করে সিঙ্ক করা হয়েছে।');
+  }
+
+  stopListen = onSnapshot(ref, snapshot => {
+    if (!snapshot.exists() || writing) return;
+    window.mdrApplyCloudData(snapshot.data());
+    status('অন্য ডিভাইসের সর্বশেষ তথ্য সিঙ্ক হয়েছে।');
+  }, error => status('লাইভ সিঙ্ক সমস্যা: ' + error.message));
+}
+
+async function startFirebase(config) {
+  try {
+    if (!validConfig(config)) throw new Error('Firebase Configuration সঠিক নয়।');
+    const app = getApps().length ? getApps()[0] : initializeApp(config);
+    auth = getAuth(app);
+    cloudDb = getFirestore(app);
+    $('firebaseSetup').classList.add('hidden');
+    $('authArea').classList.remove('hidden');
+    status('Firebase সংযুক্ত হয়েছে। এখন লগইন করুন।');
+
+    if (!authObserverStarted) {
+      authObserverStarted = true;
+      onAuthStateChanged(auth, user => {
+        handleUser(user).catch(error => status('Cloud Sync সমস্যা: ' + error.message));
+      });
+    }
+  } catch (error) {
+    status('Firebase চালু হয়নি: ' + error.message);
+    $('firebaseSetup').classList.remove('hidden');
+    $('authArea').classList.add('hidden');
+  }
+}
+
+$('emailRegister').onclick = async () => {
+  try {
+    const email = $('authEmail').value.trim();
+    const password = $('authPassword').value;
+    if (!email || password.length < 6) {
+      status('সঠিক Email দিন এবং কমপক্ষে ৬ অক্ষরের Password লিখুন।');
+      return;
+    }
+    await createUserWithEmailAndPassword(auth, email, password);
+  } catch (error) {
+    status('অ্যাকাউন্ট তৈরি হয়নি: ' + error.message);
+  }
+};
+$('emailLogin').onclick = async () => {
+  try {
+    await signInWithEmailAndPassword(auth, $('authEmail').value.trim(), $('authPassword').value);
+  } catch (error) {
+    status('লগইন হয়নি: ' + error.message);
+  }
+};
+$('googleLogin').onclick = async () => {
+  try {
+    await signInWithPopup(auth, new GoogleAuthProvider());
+  } catch (error) {
+    status('Google Login হয়নি: ' + error.message);
+  }
+};
+$('logoutBtn').onclick = async () => {
+  try { await signOut(auth); }
+  catch (error) { status('লগআউট সমস্যা: ' + error.message); }
+};
+
+window.mdrQueueCloudSave = () => {
+  if (!currentUser || !cloudDb) return;
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(async () => {
+    if (!currentUser) return;
+    try {
+      await saveMergedToCloud(window.mdrReadLocalData());
+    } catch (error) {
+      status('Cloud-এ সেভ হয়নি: ' + error.message);
+    }
+  }, 800);
+};
+
+// Keep the Firebase configuration in this app; no manual copy/paste is needed.
+localStorage.setItem(cfgKey, JSON.stringify(FIREBASE_CONFIG));
+for (const [key, id] of Object.entries({
+  apiKey: 'fbApiKey', authDomain: 'fbAuthDomain',
+  projectId: 'fbProjectId', appId: 'fbAppId'
+})) {
+  const field = $(id);
+  if (field) field.value = FIREBASE_CONFIG[key];
+}
+startFirebase(FIREBASE_CONFIG);
+</script>
+</body></html>
